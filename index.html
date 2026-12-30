@@ -4,241 +4,998 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Honda CR-V Service Tracker</title>
 <meta name="theme-color" content="#172554">
+<title>Honda CR-V Service Tracker</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
-main{max-width:750px;margin:auto}
-header{background:#172554;color:white;padding:22px;border-radius:15px}
-section{background:white;padding:18px;border-radius:13px;margin:15px 0}
-h1{margin-top:0}h2{margin-top:0}
-label{display:block;font-weight:bold;margin:12px 0 5px}
-input,textarea,select,button{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:16px}
-button{background:#1d4ed8;color:white;border:0;margin-top:10px;font-weight:bold}
-.secondary{background:#475569}
-.delete{background:#b91c1c}
-.item{border:1px solid #ddd;padding:12px;border-radius:9px;margin-top:12px;overflow-wrap:anywhere}
-.item a{color:#1d4ed8}
-small{color:#64748b}
+body{
+ margin:0;padding:14px;background:#f1f5f9;
+ color:#172033;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif
+}
+main{max-width:760px;margin:auto;padding-bottom:75px}
+header{
+ background:#172554;color:white;padding:21px;
+ border-radius:15px;margin-bottom:15px
+}
+header p{margin:6px 0;color:#dbeafe}
+h1{font-size:23px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:16px;margin:0 0 8px}
+section{
+ background:white;padding:17px;border-radius:13px;
+ margin:14px 0;box-shadow:0 2px 7px #0000000a
+}
+label{display:block;font-weight:650;margin:12px 0 5px;font-size:14px}
+input,textarea,select,button{
+ width:100%;padding:12px;border:1px solid #cbd5e1;
+ border-radius:9px;font:inherit;font-size:16px;background:white;color:#172033
+}
+textarea{min-height:75px;resize:vertical}
+button{
+ background:#1d4ed8;color:white;border:0;
+ margin-top:10px;font-weight:650;cursor:pointer
+}
+button.secondary{background:#475569}
+button.green{background:#15803d}
+button.delete{background:#b91c1c}
+button.light{background:#e2e8f0;color:#172033}
+.small{font-size:13px;color:#64748b;line-height:1.5}
+.item{
+ border:1px solid #e2e8f0;padding:13px;border-radius:10px;
+ margin-top:11px;overflow-wrap:anywhere
+}
+.item p{margin:6px 0}
+.item a{color:#1d4ed8;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{
+ background:#eff6ff;padding:13px;border-radius:10px;
+ border:1px solid #dbeafe
+}
+.stat strong{display:block;font-size:20px;margin-top:5px}
+.status{font-weight:bold;color:#15803d}
+.warning{color:#b45309;font-weight:bold}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:9px}
+.progress span{display:block;height:100%;background:#2563eb}
+nav{
+ position:fixed;bottom:0;left:0;right:0;background:white;
+ border-top:1px solid #cbd5e1;display:flex;justify-content:center;
+ z-index:10;padding:7px 3px env(safe-area-inset-bottom)
+}
+nav button{
+ flex:1;max-width:150px;background:white;color:#334155;
+ border-radius:7px;margin:0;padding:7px 2px;font-size:11px
+}
+nav button span{display:block;font-size:19px;margin-bottom:2px}
+nav button.active{color:#1d4ed8;background:#eff6ff}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+hr{border:0;border-top:1px solid #e2e8f0;margin:14px 0}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
 <main>
-<header>
-<h1>Honda CR-V Tracker</h1>
-<p>2014 · 1.6 i-DTEC Diesel</p>
-<p>Registration: PK14 BXY</p>
-<p>Current mileage: 98,000 miles</p>
+
+<header id="home">
+ <h1>🚙 Honda CR-V Service Tracker</h1>
+ <p>2014 · 1.6 i-DTEC diesel · Manual 2WD</p>
+ <p>Registration: <strong>PK14 BXY</strong></p>
+ <p>Personal vehicle maintenance log</p>
 </header>
 
+<!-- DASHBOARD -->
 <section>
-<h2>Vehicle mileage</h2>
-<label for="mileage">Current mileage</label>
-<input id="mileage" type="number" value="98000">
-<button onclick="saveMileage()">Save mileage</button>
-<p>Next oil change target: 101,000 miles.</p>
+ <h2>Vehicle dashboard</h2>
+
+ <div class="grid">
+  <div class="stat">
+   <span class="small">Current mileage</span>
+   <strong id="dashMileage">98,000</strong>
+   <span class="small">miles</span>
+  </div>
+  <div class="stat">
+   <span class="small">Next oil change</span>
+   <strong id="dashNextOil">101,000</strong>
+   <span class="small">miles target</span>
+  </div>
+  <div class="stat">
+   <span class="small">Since last oil change</span>
+   <strong id="dashSinceOil">3,000</strong>
+   <span class="small">miles</span>
+  </div>
+  <div class="stat">
+   <span class="small">Saved service records</span>
+   <strong id="dashServices">0</strong>
+   <span class="small">records</span>
+  </div>
+ </div>
+
+ <div id="oilStatus" class="item">
+  <strong>Oil service status</strong>
+  <p class="status">On track</p>
+  <div class="progress"><span id="oilProgress" style="width:50%"></span></div>
+  <p class="small" id="oilStatusText"></p>
+ </div>
+
+ <h3>Vehicle snapshot</h3>
+ <p><strong>Last oil change:</strong> Approx. 95,000 miles · September 2026</p>
+ <p><strong>Engine oil:</strong> Westway Honda-specific 0W-30</p>
+ <p><strong>Oil filter:</strong> MAHLE</p>
+ <p><strong>MOT record:</strong> July 2026 · 91,000 miles</p>
+
+ <div class="row">
+  <button onclick="showSection('history')">＋ Log service</button>
+  <button class="secondary" onclick="showSection('parts')">🔎 Find parts</button>
+ </div>
 </section>
 
-<section>
-<h2>Parts register</h2>
-<label for="partName">Part name</label>
-<input id="partName" placeholder="Oil filter">
+<!-- MILEAGE -->
+<section id="mileageSection">
+ <h2>Vehicle mileage</h2>
+ <label for="mileage">Current mileage</label>
+ <input id="mileage" type="number" min="0" step="1">
+ <button onclick="saveMileage()">Save mileage</button>
+ <p class="small">Update this whenever you want the tracker to calculate upcoming mileage-based maintenance.</p>
 
-<label for="partBrand">Brand</label>
-<input id="partBrand" placeholder="MAHLE">
-
-<label for="partNumber">Part number</label>
-<input id="partNumber">
-
-<label for="partSupplier">Supplier</label>
-<select id="partSupplier">
-<option>Parts in Motion</option>
-<option>Euro Car Parts</option>
-<option>GSF Car Parts</option>
-<option>Autodoc</option>
-<option>eBay</option>
-<option>Other</option>
-</select>
-
-<label for="partUrl">Exact product link</label>
-<input id="partUrl" type="url" placeholder="https://...">
-
-<label for="partNotes">Notes</label>
-<textarea id="partNotes"></textarea>
-
-<button onclick="addPart()">Save part</button>
-<div id="partsList"></div>
+ <hr>
+ <label for="lastOilMileage">Last oil change mileage</label>
+ <input id="lastOilMileage" type="number" min="0">
+ <label for="oilInterval">Oil change interval (miles)</label>
+ <input id="oilInterval" type="number" min="1000" step="500">
+ <button class="secondary" onclick="saveOilSettings()">Save oil settings</button>
 </section>
 
-<section>
-<h2>Maintenance reminders</h2>
-<label for="reminderTitle">Reminder</label>
-<input id="reminderTitle" placeholder="Oil and filter change">
+<!-- MAINTENANCE HISTORY -->
+<section id="history">
+ <h2>Maintenance history</h2>
+ <p class="small">Keep a record of servicing, repairs, inspections, tyres and parts fitted.</p>
 
-<label for="reminderDate">Date</label>
-<input id="reminderDate" type="date">
+ <label for="serviceWork">Work carried out</label>
+ <input id="serviceWork" placeholder="e.g. Engine oil and filter change">
 
-<label for="reminderTime">Time</label>
-<input id="reminderTime" type="time" value="09:00">
+ <label for="serviceDate">Date</label>
+ <input id="serviceDate" type="date">
 
-<label for="reminderMiles">Mileage (optional)</label>
-<input id="reminderMiles" type="number" placeholder="101000">
+ <label for="serviceMileage">Mileage</label>
+ <input id="serviceMileage" type="number" placeholder="e.g. 98000">
 
-<button onclick="addReminder()">Save reminder</button>
-<div id="remindersList"></div>
+ <label for="serviceCategory">Category</label>
+ <select id="serviceCategory">
+  <option>Service</option>
+  <option>Repair</option>
+  <option>Inspection</option>
+  <option>MOT</option>
+  <option>Tyres</option>
+  <option>Brakes</option>
+  <option>Fluids</option>
+  <option>Other</option>
+ </select>
+
+ <label for="serviceDetails">Parts, oil or details</label>
+ <textarea id="serviceDetails" placeholder="Brand, part number, work completed..."></textarea>
+
+ <label for="serviceCost">Cost (£)</label>
+ <input id="serviceCost" type="number" min="0" step="0.01" placeholder="0.00">
+
+ <button onclick="addService()">Save to history</button>
+ <div id="historyList"></div>
 </section>
 
-<section>
-<h2>Parts suppliers</h2>
-<button onclick="openSupplier('https://www.partsinmotion.co.uk/')">Parts in Motion</button>
-<button class="secondary" onclick="openSupplier('https://www.eurocarparts.com/')">Euro Car Parts</button>
-<button class="secondary" onclick="openSupplier('https://www.gsfcarparts.com/')">GSF Car Parts</button>
-<button class="secondary" onclick="openSupplier('https://www.autodoc.co.uk/')">Autodoc</button>
-<button class="secondary" onclick="openSupplier('https://www.ebay.co.uk/')">eBay</button>
+<!-- PARTS FINDER -->
+<section id="parts">
+ <h2>Reg-based parts finder</h2>
+ <p class="small">
+  Vehicle: PK14 BXY · 2014 Honda CR-V 1.6 i-DTEC diesel.
+  Use the searches below to find matching parts. Always confirm compatibility
+  with the supplier before ordering.
+ </p>
+
+ <label for="partSearch">Part needed</label>
+ <input id="partSearch" placeholder="e.g. front brake discs">
+
+ <label for="partSupplierSearch">Preferred supplier</label>
+ <select id="partSupplierSearch">
+  <option value="Parts in Motion">Parts in Motion</option>
+  <option value="Euro Car Parts">Euro Car Parts</option>
+  <option value="GSF Car Parts">GSF Car Parts</option>
+  <option value="Autodoc">Autodoc</option>
+  <option value="eBay">eBay</option>
+  <option value="All suppliers">All suppliers</option>
+ </select>
+
+ <button onclick="searchParts()">Search for parts</button>
+ <button class="secondary" onclick="copyReg()">Copy registration</button>
+
+ <label>Useful vehicle lookup details</label>
+ <div class="item">
+  <p><strong>Registration:</strong> PK14 BXY</p>
+  <p><strong>Engine:</strong> 1.6 i-DTEC</p>
+  <p><strong>Engine code:</strong> N16A2</p>
+  <p><strong>Drive:</strong> 2WD manual</p>
+  <p><strong>Tyres:</strong> 225/65 R17</p>
+ </div>
+
+ <h3>Known MAHLE filter references</h3>
+ <div class="item">
+  <p>Oil filter: <strong>OC 1290</strong></p>
+  <p>Air filter: <strong>LX 4405</strong></p>
+  <p>Cabin filter: <strong>LAK 490</strong></p>
+  <p>Fuel filter: <strong>KL 764D</strong></p>
+  <p class="small">Confirm each part against the vehicle before purchase.</p>
+ </div>
+
+ <label for="lookupPrompt">AI / assistant lookup prompt</label>
+ <textarea id="lookupPrompt" readonly></textarea>
+ <button class="secondary" onclick="copyLookup()">Copy lookup prompt</button>
+ <button class="green" onclick="saveSearchPart()">Save search to parts register</button>
 </section>
 
-<section>
-<h2>Backup and restore</h2>
-<button onclick="backupData()">Download backup</button>
-<label for="restoreFile">Restore backup</label>
-<input id="restoreFile" type="file" accept=".json" onchange="restoreData(event)">
+<!-- PARTS REGISTER -->
+<section id="partsRegister">
+ <h2>Parts &amp; fluids register</h2>
+ <p class="small">Save part numbers, specifications and exact supplier product links.</p>
+
+ <label for="partName">Item</label>
+ <input id="partName" placeholder="e.g. Oil filter">
+
+ <label for="partBrand">Brand</label>
+ <input id="partBrand" placeholder="e.g. MAHLE">
+
+ <label for="partNumber">Part number</label>
+ <input id="partNumber" placeholder="e.g. OC 1290">
+
+ <label for="partSpec">Specification / notes</label>
+ <textarea id="partSpec" placeholder="Details, fitment or notes"></textarea>
+
+ <label for="partSupplier">Supplier</label>
+ <select id="partSupplier">
+  <option>Parts in Motion</option>
+  <option>Euro Car Parts</option>
+  <option>GSF Car Parts</option>
+  <option>Autodoc</option>
+  <option>eBay</option>
+  <option>Other</option>
+ </select>
+
+ <label for="partUrl">Exact product link</label>
+ <input id="partUrl" type="url" placeholder="https://...">
+
+ <button onclick="addPart()">Save part</button>
+ <div id="partsList"></div>
 </section>
+
+<!-- REMINDERS -->
+<section id="reminders">
+ <h2>Maintenance reminders</h2>
+ <p class="small">Create date-based reminders and export them to Apple Calendar with a 15-minute alert.</p>
+
+ <label for="reminderTitle">Reminder</label>
+ <input id="reminderTitle" placeholder="e.g. MOT, oil service, tyres">
+
+ <label for="reminderDate">Due date</label>
+ <input id="reminderDate" type="date">
+
+ <label for="reminderTime">Alert time</label>
+ <input id="reminderTime" type="time" value="09:00">
+
+ <label for="reminderMiles">Due mileage (optional)</label>
+ <input id="reminderMiles" type="number" placeholder="e.g. 101000">
+
+ <label for="reminderNotes">Notes</label>
+ <textarea id="reminderNotes" placeholder="Additional information"></textarea>
+
+ <button onclick="addReminder()">Add reminder</button>
+ <div id="remindersList"></div>
+</section>
+
+<!-- SUPPLIERS -->
+<section id="suppliers">
+ <h2>Parts suppliers</h2>
+ <p class="small">Open a supplier website or search for a specific part.</p>
+
+ <div class="item">
+  <strong>Parts in Motion</strong>
+  <p class="small">Priority supplier</p>
+  <button onclick="openSupplier('https://www.partsinmotion.co.uk/')">Open Parts in Motion</button>
+ </div>
+
+ <div class="item">
+  <strong>Euro Car Parts</strong>
+  <button class="secondary" onclick="openSupplier('https://www.eurocarparts.com/')">Open Euro Car Parts</button>
+ </div>
+
+ <div class="item">
+  <strong>GSF Car Parts</strong>
+  <button class="secondary" onclick="openSupplier('https://www.gsfcarparts.com/')">Open GSF Car Parts</button>
+ </div>
+
+ <div class="item">
+  <strong>Autodoc</strong>
+  <button class="secondary" onclick="openSupplier('https://www.autodoc.co.uk/')">Open Autodoc</button>
+ </div>
+
+ <div class="item">
+  <strong>eBay</strong>
+  <button class="secondary" onclick="openSupplier('https://www.ebay.co.uk/')">Open eBay</button>
+ </div>
+</section>
+
+<!-- VEHICLE DETAILS -->
+<section id="vehicle">
+ <h2>Vehicle details</h2>
+
+ <label for="vehicleReg">Registration</label>
+ <input id="vehicleReg" value="PK14 BXY">
+
+ <label for="vehicleName">Vehicle</label>
+ <input id="vehicleName" value="2014 Honda CR-V 1.6 i-DTEC">
+
+ <label for="vehicleEngine">Engine</label>
+ <input id="vehicleEngine" value="1.6 i-DTEC N16A2">
+
+ <label for="vehicleDrive">Transmission / drive</label>
+ <input id="vehicleDrive" value="Manual 2WD">
+
+ <label for="vehicleTyres">Tyre size</label>
+ <input id="vehicleTyres" value="225/65 R17">
+
+ <button onclick="saveVehicle()">Save vehicle details</button>
+</section>
+
+<!-- BACKUP -->
+<section id="backup">
+ <h2>Backup your records</h2>
+ <p class="small">Your records are stored locally in this browser. Export a backup before changing phones or clearing Safari website data.</p>
+
+ <button onclick="backupData()">Download JSON backup</button>
+
+ <label for="restoreFile">Import backup</label>
+ <input id="restoreFile" type="file" accept=".json,application/json" onchange="restoreData(event)">
+
+ <hr>
+ <h3>Data &amp; privacy</h3>
+ <p class="small">This tracker stores your entries on this device. It does not send your vehicle or personal information to a server.</p>
+
+ <button class="delete" onclick="resetData()">Reset all tracker data</button>
+</section>
+
 </main>
+
+<nav>
+ <button class="active" onclick="goTo('home',this)"><span>⌂</span>Home</button>
+ <button onclick="goTo('history',this)"><span>▤</span>History</button>
+ <button onclick="goTo('parts',this)"><span>⚙</span>Parts</button>
+ <button onclick="goTo('reminders',this)"><span>◷</span>Reminders</button>
+ <button onclick="goTo('vehicle',this)"><span>🚙</span>Vehicle</button>
+</nav>
 
 <script>
 const KEY="hondaCRVTrackerV1";
-let data={mileage:98000,parts:[],reminders:[]};
 
-function load(){
- try{
-  const saved=JSON.parse(localStorage.getItem(KEY));
-  if(saved)data={
-   mileage:Number(saved.mileage)||98000,
-   parts:Array.isArray(saved.parts)?saved.parts:[],
-   reminders:Array.isArray(saved.reminders)?saved.reminders:[]
-  };
- }catch(e){}
- document.getElementById("mileage").value=data.mileage;
- renderParts();renderReminders();
+let data={
+ mileage:98000,
+ lastOilMileage:95000,
+ oilInterval:6000,
+ parts:[],
+ reminders:[],
+ services:[],
+ vehicle:{
+  reg:"PK14 BXY",
+  name:"2014 Honda CR-V 1.6 i-DTEC",
+  engine:"1.6 i-DTEC N16A2",
+  drive:"Manual 2WD",
+  tyres:"225/65 R17"
+ }
+};
+
+const $=id=>document.getElementById(id);
+
+function makeId(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2);
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+
 function safeUrl(value){
  try{
   const u=new URL(value);
   return u.protocol==="https:"||u.protocol==="http:";
  }catch(e){return false}
 }
-function saveMileage(){
- const n=Number(document.getElementById("mileage").value);
- if(!Number.isFinite(n)||n<0)return alert("Enter valid mileage");
- data.mileage=n;save();alert("Mileage saved");
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){
+  alert("Unable to save. Please export a backup and check available browser storage.");
+ }
 }
-function addPart(){
- const name=document.getElementById("partName").value.trim();
- const url=document.getElementById("partUrl").value.trim();
- if(!name)return alert("Enter a part name");
- if(url&&!safeUrl(url))return alert("Enter a valid http or https link");
- data.parts.push({
-  id:id(),name,
-  brand:document.getElementById("partBrand").value.trim(),
-  number:document.getElementById("partNumber").value.trim(),
-  supplier:document.getElementById("partSupplier").value,
-  url,
-  notes:document.getElementById("partNotes").value.trim()
- });
- save();renderParts();
- ["partName","partBrand","partNumber","partUrl","partNotes"].forEach(x=>document.getElementById(x).value="");
-}
-function renderParts(){
- const box=document.getElementById("partsList");box.replaceChildren();
- data.parts.forEach(p=>{
-  const div=document.createElement("div");div.className="item";
-  const title=document.createElement("strong");title.textContent=p.name;div.append(title);
-  const details=document.createElement("p");
-  details.textContent=[p.brand,p.number,p.supplier].filter(Boolean).join(" · ");div.append(details);
-  if(p.notes){const note=document.createElement("p");note.textContent=p.notes;div.append(note)}
-  if(p.url&&safeUrl(p.url)){
-   const a=document.createElement("a");a.href=p.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open product link";div.append(a);
-   const copy=document.createElement("button");copy.className="secondary";copy.textContent="Copy link";copy.onclick=()=>navigator.clipboard.writeText(p.url).then(()=>alert("Copied"));div.append(copy);
+
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  if(saved&&typeof saved==="object"){
+   data={
+    ...data,
+    ...saved,
+    parts:Array.isArray(saved.parts)?saved.parts:[],
+    reminders:Array.isArray(saved.reminders)?saved.reminders:[],
+    services:Array.isArray(saved.services)?saved.services:[],
+    vehicle:{...data.vehicle,...(saved.vehicle||{})}
+   };
   }
-  const del=document.createElement("button");del.className="delete";del.textContent="Delete part";
-  del.onclick=()=>{data.parts=data.parts.filter(x=>x.id!==p.id);save();renderParts()};div.append(del);
-  box.append(div);
+ }catch(e){
+  console.warn("Saved tracker data could not be read.",e);
+ }
+
+ $("mileage").value=data.mileage;
+ $("lastOilMileage").value=data.lastOilMileage;
+ $("oilInterval").value=data.oilInterval;
+
+ $("vehicleReg").value=data.vehicle.reg;
+ $("vehicleName").value=data.vehicle.name;
+ $("vehicleEngine").value=data.vehicle.engine;
+ $("vehicleDrive").value=data.vehicle.drive;
+ $("vehicleTyres").value=data.vehicle.tyres;
+
+ renderAll();
+}
+
+function renderAll(){
+ renderDashboard();
+ renderParts();
+ renderReminders();
+ renderHistory();
+ updateLookupPrompt();
+}
+
+function renderDashboard(){
+ const since=Math.max(0,data.mileage-data.lastOilMileage);
+ const next=data.lastOilMileage+data.oilInterval;
+ const remaining=next-data.mileage;
+ const progress=Math.min(100,Math.max(0,(since/data.oilInterval)*100));
+
+ $("dashMileage").textContent=data.mileage.toLocaleString("en-GB");
+ $("dashNextOil").textContent=next.toLocaleString("en-GB");
+ $("dashSinceOil").textContent=since.toLocaleString("en-GB");
+ $("dashServices").textContent=data.services.length;
+ $("oilProgress").style.width=progress+"%";
+
+ const status=$("oilStatus");
+ const text=$("oilStatusText");
+
+ if(remaining<=0){
+  status.querySelector("p").textContent="Oil change due";
+  status.querySelector("p").className="warning";
+  text.textContent="The planned oil change mileage has been reached or exceeded.";
+ }else{
+  status.querySelector("p").textContent="On track";
+  status.querySelector("p").className="status";
+  text.textContent=remaining.toLocaleString("en-GB")+" miles until the planned oil change.";
+ }
+}
+
+function saveMileage(){
+ const n=Number($("mileage").value);
+ if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){
+  alert("Enter a valid whole-number mileage.");
+  return;
+ }
+ data.mileage=n;
+ save();
+ renderDashboard();
+ alert("Mileage updated.");
+}
+
+function saveOilSettings(){
+ const last=Number($("lastOilMileage").value);
+ const interval=Number($("oilInterval").value);
+
+ if(!Number.isInteger(last)||last<0||!Number.isInteger(interval)||interval<1000){
+  alert("Enter valid mileage and interval figures.");
+  return;
+ }
+
+ data.lastOilMileage=last;
+ data.oilInterval=interval;
+ save();
+ renderDashboard();
+ alert("Oil settings saved.");
+}
+
+function addService(){
+ const work=$("serviceWork").value.trim();
+ const date=$("serviceDate").value;
+ const mileage=Number($("serviceMileage").value);
+ const costValue=$("serviceCost").value;
+
+ if(!work||!date||!Number.isInteger(mileage)||mileage<0){
+  alert("Enter the work, date and a valid mileage.");
+  return;
+ }
+
+ data.services.push({
+  id:makeId(),
+  work,date,mileage,
+  category:$("serviceCategory").value,
+  details:$("serviceDetails").value.trim(),
+  cost:costValue===""?null:Number(costValue)
  });
+
+ data.services.sort((a,b)=>b.date.localeCompare(a.date));
+ save();
+ renderAll();
+
+ ["serviceWork","serviceDate","serviceMileage","serviceDetails","serviceCost"]
+ .forEach(x=>$(x).value="");
 }
-function addReminder(){
- const title=document.getElementById("reminderTitle").value.trim();
- const date=document.getElementById("reminderDate").value;
- const time=document.getElementById("reminderTime").value||"09:00";
- const miles=document.getElementById("reminderMiles").value;
- if(!title||!date)return alert("Enter reminder and date");
- data.reminders.push({id:id(),title,date,time,miles:miles?Number(miles):null,done:false});
- save();renderReminders();
- document.getElementById("reminderTitle").value="";
- document.getElementById("reminderDate").value="";
- document.getElementById("reminderMiles").value="";
-}
-function renderReminders(){
- const box=document.getElementById("remindersList");box.replaceChildren();
- data.reminders.forEach(r=>{
-  const div=document.createElement("div");div.className="item";
-  const title=document.createElement("strong");title.textContent=r.title;div.append(title);
+
+function renderHistory(){
+ const box=$("historyList");
+ box.replaceChildren();
+
+ if(!data.services.length){
+  box.innerHTML='<p class="small">No service records added yet.</p>';
+  return;
+ }
+
+ data.services.forEach(s=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const title=document.createElement("strong");
+  title.textContent=s.work;
+  div.append(title);
+
   const details=document.createElement("p");
-  details.textContent=r.date+" at "+(r.time||"09:00")+(r.miles?" · "+r.miles+" miles":"");div.append(details);
-  const cal=document.createElement("button");cal.textContent="Add to Apple Calendar";
-  cal.onclick=()=>calendarFile(r);div.append(cal);
-  const done=document.createElement("button");done.className="secondary";
-  done.textContent=r.done?"Mark outstanding":"Mark completed";
-  done.onclick=()=>{r.done=!r.done;save();renderReminders()};div.append(done);
-  const del=document.createElement("button");del.className="delete";del.textContent="Delete reminder";
-  del.onclick=()=>{data.reminders=data.reminders.filter(x=>x.id!==r.id);save();renderReminders()};div.append(del);
+  details.textContent=
+   `${s.category||"Service"} · ${s.date} · ${Number(s.mileage).toLocaleString("en-GB")} miles`;
+  div.append(details);
+
+  if(s.details){
+   const note=document.createElement("p");
+   note.textContent=s.details;
+   div.append(note);
+  }
+
+  if(s.cost!==null&&s.cost!==undefined){
+   const cost=document.createElement("p");
+   cost.textContent="Cost: £"+Number(s.cost).toFixed(2);
+   div.append(cost);
+  }
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="Delete record";
+  del.onclick=()=>{
+   if(confirm("Delete this service record?")){
+    data.services=data.services.filter(x=>x.id!==s.id);
+    save();renderAll();
+   }
+  };
+  div.append(del);
   box.append(div);
  });
 }
+
+function updateLookupPrompt(){
+ const part=$("partSearch").value.trim();
+ $("lookupPrompt").value=
+ `Find the correct ${part||"[PART NEEDED]"} for my vehicle.
+
+Vehicle: 2014 Honda CR-V 1.6 i-DTEC diesel
+Registration: ${data.vehicle.reg}
+Engine: N16A2
+Transmission: Manual 2WD
+
+Search UK suppliers in this order:
+1. Parts in Motion
+2. Euro Car Parts
+3. GSF Car Parts
+4. Autodoc
+5. eBay
+
+Give me the exact brand, part number, product link and price.
+Confirm compatibility with my registration before recommending a part.
+Prioritise good-value reputable brands.`;
+}
+
+$("partSearch").addEventListener("input",updateLookupPrompt);
+
+function searchParts(){
+ const part=$("partSearch").value.trim();
+ const supplier=$("partSupplierSearch").value;
+ if(!part){
+  alert("Enter the part you need.");
+  return;
+ }
+
+ const query=encodeURIComponent(
+  `${part} ${data.vehicle.name} ${data.vehicle.reg}`
+ );
+
+ const domains={
+  "Parts in Motion":"partsinmotion.co.uk",
+  "Euro Car Parts":"eurocarparts.com",
+  "GSF Car Parts":"gsfcarparts.com",
+  "Autodoc":"autodoc.co.uk",
+  "eBay":"ebay.co.uk"
+ };
+
+ if(supplier==="All suppliers"){
+  window.open("https://www.google.com/search?q="+query,"_blank","noopener");
+ }else{
+  window.open(
+   "https://www.google.com/search?q="+encodeURIComponent("site:"+domains[supplier]+" "+part+" Honda CR-V"),
+   "_blank","noopener"
+  );
+ }
+}
+
+function copyReg(){
+ copyText(data.vehicle.reg);
+}
+
+function copyLookup(){
+ copyText($("lookupPrompt").value);
+}
+
+function saveSearchPart(){
+ const name=$("partSearch").value.trim();
+ if(!name){
+  alert("Enter a part first.");
+  return;
+ }
+ $("partName").value=name;
+ $("partSupplier").value=$("partSupplierSearch").value==="All suppliers"?"Other":$("partSupplierSearch").value;
+ $("partsRegister").scrollIntoView({behavior:"smooth"});
+}
+
+function addPart(){
+ const name=$("partName").value.trim();
+ const url=$("partUrl").value.trim();
+
+ if(!name){
+  alert("Enter a part name.");
+  return;
+ }
+ if(url&&!safeUrl(url)){
+  alert("Enter a valid link starting with https:// or http://");
+  return;
+ }
+
+ data.parts.push({
+  id:makeId(),
+  name,
+  brand:$("partBrand").value.trim(),
+  number:$("partNumber").value.trim(),
+  spec:$("partSpec").value.trim(),
+  supplier:$("partSupplier").value,
+  url
+ });
+
+ save();
+ renderParts();
+
+ ["partName","partBrand","partNumber","partSpec","partUrl"]
+ .forEach(x=>$(x).value="");
+}
+
+function renderParts(){
+ const box=$("partsList");
+ box.replaceChildren();
+
+ if(!data.parts.length){
+  box.innerHTML='<p class="small">No parts saved yet.</p>';
+  return;
+ }
+
+ data.parts.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const title=document.createElement("strong");
+  title.textContent=p.name||"Part";
+  div.append(title);
+
+  const details=document.createElement("p");
+  details.textContent=[
+   p.brand,p.number,p.supplier
+  ].filter(Boolean).join(" · ");
+  div.append(details);
+
+  if(p.spec){
+   const spec=document.createElement("p");
+   spec.textContent=p.spec;
+   div.append(spec);
+  }
+
+  if(p.url&&safeUrl(p.url)){
+   const link=document.createElement("a");
+   link.href=p.url;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Open saved product page";
+   div.append(link);
+
+   const copy=document.createElement("button");
+   copy.className="secondary";
+   copy.textContent="Copy product link";
+   copy.onclick=()=>copyText(p.url);
+   div.append(copy);
+  }else{
+   const missing=document.createElement("p");
+   missing.className="small";
+   missing.textContent="No exact product link saved.";
+   div.append(missing);
+  }
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="Delete part";
+  del.onclick=()=>{
+   if(confirm("Delete this saved part?")){
+    data.parts=data.parts.filter(x=>x.id!==p.id);
+    save();renderParts();
+   }
+  };
+  div.append(del);
+  box.append(div);
+ });
+}
+
+function addReminder(){
+ const title=$("reminderTitle").value.trim();
+ const date=$("reminderDate").value;
+ const time=$("reminderTime").value||"09:00";
+ const miles=$("reminderMiles").value;
+
+ if(!title){
+  alert("Enter a reminder.");
+  return;
+ }
+ if(!date&&!miles){
+  alert("Enter a due date or mileage.");
+  return;
+ }
+
+ data.reminders.push({
+  id:makeId(),
+  title,date,time,
+  miles:miles?Number(miles):null,
+  notes:$("reminderNotes").value.trim(),
+  done:false
+ });
+
+ save();
+ renderReminders();
+
+ ["reminderTitle","reminderDate","reminderMiles","reminderNotes"]
+ .forEach(x=>$(x).value="");
+}
+
+function renderReminders(){
+ const box=$("remindersList");
+ box.replaceChildren();
+
+ if(!data.reminders.length){
+  box.innerHTML='<p class="small">No reminders added yet.</p>';
+  return;
+ }
+
+ data.reminders.forEach(r=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const title=document.createElement("strong");
+  title.textContent=r.title;
+  div.append(title);
+
+  const details=document.createElement("p");
+  details.textContent=[
+   r.date?`${r.date} at ${r.time||"09:00"}`:"",
+   r.miles?`${Number(r.miles).toLocaleString("en-GB")} miles`:""
+  ].filter(Boolean).join(" · ");
+  div.append(details);
+
+  if(r.notes){
+   const note=document.createElement("p");
+   note.textContent=r.notes;
+   div.append(note);
+  }
+
+  if(r.miles){
+   const mileageStatus=document.createElement("p");
+   mileageStatus.className="small";
+   const remaining=r.miles-data.mileage;
+   mileageStatus.textContent=remaining<=0
+    ?"Mileage target reached"
+    :remaining.toLocaleString("en-GB")+" miles remaining";
+   div.append(mileageStatus);
+  }
+
+  if(r.done){
+   const completed=document.createElement("p");
+   completed.className="status";
+   completed.textContent="Completed";
+   div.append(completed);
+  }
+
+  if(r.date){
+   const cal=document.createElement("button");
+   cal.textContent="Add to Apple Calendar";
+   cal.onclick=()=>calendarFile(r);
+   div.append(cal);
+  }
+
+  const done=document.createElement("button");
+  done.className="secondary";
+  done.textContent=r.done?"Mark outstanding":"Mark completed";
+  done.onclick=()=>{
+   r.done=!r.done;save();renderReminders();
+  };
+  div.append(done);
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="Delete reminder";
+  del.onclick=()=>{
+   if(confirm("Delete this reminder?")){
+    data.reminders=data.reminders.filter(x=>x.id!==r.id);
+    save();renderReminders();
+   }
+  };
+  div.append(del);
+
+  box.append(div);
+ });
+}
+
 function calendarFile(r){
- const start=new Date(r.date+"T"+(r.time||"09:00")+":00");
- if(Number.isNaN(start.getTime()))return alert("Invalid date");
+ const start=new Date(`${r.date}T${r.time||"09:00"}:00`);
+ if(Number.isNaN(start.getTime())){
+  alert("Invalid reminder date or time.");
+  return;
+ }
+
  const end=new Date(start.getTime()+30*60000);
- const utc=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
- const esc=s=>String(s).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+ const utc=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")+"Z";
+ const esc=s=>String(s).replace(/\\/g,"\\\\")
+  .replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+
  const content=[
- "BEGIN:VCALENDAR","VERSION:2.0",
- "PRODID:-//Honda CRV Tracker//EN",
- "BEGIN:VEVENT","UID:"+r.id+"@hondacrvtracker",
- "DTSTAMP:"+utc(new Date()),
- "DTSTART:"+utc(start),"DTEND:"+utc(end),
- "SUMMARY:"+esc(r.title),
- "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY",
- "DESCRIPTION:"+esc(r.title),
- "END:VALARM","END:VEVENT","END:VCALENDAR"
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "PRODID:-//Honda CRV Tracker//EN",
+  "CALSCALE:GREGORIAN",
+  "BEGIN:VEVENT",
+  "UID:"+r.id+"@hondacrvtracker",
+  "DTSTAMP:"+utc(new Date()),
+  "DTSTART:"+utc(start),
+  "DTEND:"+utc(end),
+  "SUMMARY:"+esc(r.title),
+  "BEGIN:VALARM",
+  "TRIGGER:-PT15M",
+  "ACTION:DISPLAY",
+  "DESCRIPTION:"+esc(r.title),
+  "END:VALARM",
+  "END:VEVENT",
+  "END:VCALENDAR"
  ].join("\r\n");
- download(new Blob([content],{type:"text/calendar;charset=utf-8"}),"honda-crv-reminder.ics");
+
+ download(
+  new Blob([content],{type:"text/calendar;charset=utf-8"}),
+  "honda-crv-reminder.ics"
+ );
 }
-function download(blob,name){
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),2000);
+
+function saveVehicle(){
+ data.vehicle={
+  reg:$("vehicleReg").value.trim().toUpperCase(),
+  name:$("vehicleName").value.trim(),
+  engine:$("vehicleEngine").value.trim(),
+  drive:$("vehicleDrive").value.trim(),
+  tyres:$("vehicleTyres").value.trim()
+ };
+ save();
+ alert("Vehicle details saved.");
+ renderAll();
 }
+
 function backupData(){
- download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"honda-crv-backup.json");
+ download(
+  new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),
+  "honda-crv-backup.json"
+ );
 }
-function restoreData(e){
- const file=e.target.files[0];if(!file)return;
+
+function restoreData(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
  const reader=new FileReader();
  reader.onload=()=>{
   try{
    const x=JSON.parse(reader.result);
-   if(!Array.isArray(x.parts)||!Array.isArray(x.reminders))throw Error();
-   data={mileage:Number(x.mileage)||98000,parts:x.parts,reminders:x.reminders};
-   save();load();alert("Backup restored");
-  }catch(err){alert("Invalid backup file")}
-  e.target.value="";
+   if(!x||typeof x!=="object"||!Array.isArray(x.parts)||!Array.isArray(x.reminders)){
+    throw Error("Invalid backup");
+   }
+
+   data={
+    ...data,
+    ...x,
+    parts:x.parts,
+    reminders:x.reminders,
+    services:Array.isArray(x.services)?x.services:[],
+    vehicle:{...data.vehicle,...(x.vehicle||{})}
+   };
+
+   save();load();
+   alert("Backup restored successfully.");
+  }catch(e){
+   alert("This backup file could not be read.");
+  }
+  event.target.value="";
  };
  reader.readAsText(file);
 }
-function openSupplier(url){window.open(url,"_blank","noopener")}
+
+function resetData(){
+ if(!confirm("This will permanently delete all tracker records on this device. Continue?"))return;
+ localStorage.removeItem(KEY);
+ location.reload();
+}
+
+function download(blob,name){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ document.body.append(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function copyText(value){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(value)
+   .then(()=>alert("Copied to clipboard."))
+   .catch(()=>fallbackCopy(value));
+ }else{
+  fallbackCopy(value);
+ }
+}
+
+function fallbackCopy(value){
+ const area=document.createElement("textarea");
+ area.value=value;
+ document.body.append(area);
+ area.select();
+ try{
+  document.execCommand("copy");
+  alert("Copied to clipboard.");
+ }catch(e){
+  alert("Unable to copy. Please select and copy the text.");
+ }
+ area.remove();
+}
+
+function openSupplier(url){
+ window.open(url,"_blank","noopener");
+}
+
+function showSection(id){
+ const target=$(id);
+ if(target)target.scrollIntoView({behavior:"smooth"});
+}
+
+function goTo(id,button){
+ showSection(id);
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
 load();
 </script>
 </body>
